@@ -41,19 +41,21 @@
         <div class="pokemon-physical-info pixel-font">
             <div class="info-block">
                 <span class="info-label">HEIGHT</span>
-                <span class="info-value-blue">{{ pokemon.height/10 }} m</span>
+                <span class="info-value-blue">{{ pokemon.altura_m }} m</span>
             </div>
             <div class="info-block">
                 <span class="info-label">WEIGHT CATEGORY</span>
-                {% set peso = pokemon.weight %}
+                {% set categoria = pokemon.categoria_peso() %}
 
-                {% if peso < 50 %} <span class="info-value-green">Light</span>
-                    {% elif peso < 90 %} <span class="info-value-yellow">Normal</span>
-                        {% else %}
-                        <span class="info-value-red">Heavy</span>
-                        {% endif %}
+                {% if categoria == "Light" %}
+                <span class="info-value-green">Light</span>
+                {% elif categoria == "Normal" %}
+                <span class="info-value-yellow">Normal</span>
+                {% else %}
+                <span class="info-value-red">Heavy</span>
+                {% endif %}
 
-                        <span class="info-value-kg">({{ peso }} kg)</span>
+                <span class="info-value-kg">({{ pokemon.weight }} kg)</span>
             </div>
         </div>
 
@@ -63,7 +65,7 @@
                 {{ tipo }}
             </span>
 
-            {% if pokemon.types[1] %}
+            {% if pokemon.types|length > 1 %}
             {% set tipo2 = pokemon.types[1].upper() %}
             <span class="type-badge type-{{ tipo2 | lower }} pixel-font text-shadow-custom">
                 {{ tipo2 }}
@@ -104,9 +106,9 @@
                 <div class="move-card">
 
                     <div class="move-header">
-                        <span class="move-name pixel-font">{{ ataque.get('name', 'N/A') }}</span>
+                        <span class="move-name pixel-font">{{ ataque.name }}</span>
 
-                        {% set tipo_ataque = ataque.get('type', 'NORMAL').upper() %}
+                        {% set tipo_ataque = ataque.type.upper() %}
                         <span
                             class="type-badge type-{{ tipo_ataque | lower }} badge-small pixel-font text-shadow-custom">
                             {{ tipo_ataque }}
@@ -114,8 +116,8 @@
                     </div>
 
                     <div class="move-stats pixel-font">
-                        <span>PWR: <span class="stat-red">{{ ataque.get('power') or '-' }}</span></span>
-                        <span>ACC: <span class="stat-green">{{ ataque.get('accuracy') or '-' }}</span></span>
+                        <span>PWR: <span class="stat-red">{{ ataque.power or '-' }}</span></span>
+                        <span>ACC: <span class="stat-green">{{ ataque.accuracy or '-' }}</span></span>
                     </div>
                 </div>
                 {% else %}

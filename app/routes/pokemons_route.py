@@ -1,9 +1,11 @@
 from functools import wraps
-import random
+
 from flask import Blueprint, redirect, render_template, request, session, url_for
+
 from app.deps import POKEMON_SERVICE
 
 pokemon_bp = Blueprint("pokemon", __name__)
+
 
 def login_required(f):
     @wraps(f)
@@ -13,59 +15,40 @@ def login_required(f):
         return f(*args, **kwargs)
     return decorated_function
 
+
 @pokemon_bp.route("/pokemons", methods=["GET", "POST"])
 @login_required
 def listadoPokemons():
     if request.method == "POST":
-        pokemon = request.form.get("pokemon", "")
-        
+        pokemon = POKEMON_SERVICE.buscar_por_nombre_o_id(request.form.get("pokemon", ""))
+
         if pokemon:
-            for p in POKEMON_SERVICE.carga_datos():
-                if (p.get("name") == pokemon.lower() or (pokemon.isdigit() and p.get("id") == int(pokemon))):
-                    session["pokemon"] = p
-                    return redirect(url_for('pokemon.combatir'))
+            session["pokemon_id"] = pokemon.id
+            session.pop("rival_id", None)
+            session.pop("ataques", None)
+            return redirect(url_for('pokemon.combatir'))
 
-            return render_template("pokemons.html", DATOS=POKEMON_SERVICE.carga_datos(), pokemonPermitido=False)
+        return render_template(
+            "pokemons.html",
+            DATOS=POKEMON_SERVICE.listar_pokemons(),
+            pokemonPermitido=False,
+        )
 
-    tipo = request.args.get("pokemon-type-filter", "").lower()
-    min_height = request.args.get("min-height-filter", "")
-    max_weight = request.args.get("max-weight-filter", "")
+    pokemons = POKEMON_SERVICE.listar_pokemons(
+        tipo=request.args.get("pokemon-type-filter", ""),
+        altura_min=request.args.get("min-height-filter", ""),
+        peso_max=request.args.get("max-weight-filter", ""),
+    )
 
-    try:
-        minh = float(min_height) if min_height else None
-    except ValueError:
-        minh = None
-
-    try:
-        maxw = float(max_weight) if max_weight else None
-    except ValueError:
-        maxw = None
-
-    pokemons_filtrados = []
-
-    for p in POKEMON_SERVICE.carga_datos():
-        if tipo and tipo.lower() not in p.get("types", []):
-            continue
-
-        altura_m = p.get("height", 0) / 10
-        if minh is not None and altura_m < minh:
-            continue
-
-        peso_kg = p.get("weight", 0) / 10
-        if maxw is not None and peso_kg > maxw:
-            continue
-
-        pokemons_filtrados.append(p)
-
-    return render_template("pokemons.html", DATOS=pokemons_filtrados, pokemonPermitido=True)
+    return render_template("pokemons.html", DATOS=pokemons, pokemonPermitido=True)
 
 
 @pokemon_bp.route("/pokemons/ID/<int:id>")
 @login_required
 def listarPokemon(id):
-    pokemon_seleccionado = POKEMON_SERVICE.devolver_pokemon_por_id(id)
+    pokemon_seleccionado = POKEMON_SERVICE.obtener_pokemon(id)
 
-    if (pokemon_seleccionado == None):
+    if pokemon_seleccionado is None:
         return render_template("error-pokemon.html")
 
     return render_template("pokemon.html", pokemon=pokemon_seleccionado)
@@ -74,32 +57,22 @@ def listarPokemon(id):
 @pokemon_bp.route("/batalla-pokemon", methods=["GET"])
 @login_required
 def combatir():
-    pokemon_session = session.get("pokemon")
+    resultado = POKEMON_SERVICE.preparar_batalla(
+        session.get("pokemon_id"),
+        session.get("rival_id"),
+        session.get("ataques"),
+    )
 
-    if not pokemon_session:
+    if resultado is None:
         return render_template("error-sesion.html")
 
-    if isinstance(pokemon_session, list) and len(pokemon_session) == 2:
-        pokemon_data = pokemon_session[0]
-    else:
-        pokemon_data = pokemon_session
+    pokemon, rival, ataques = resultado
+    session["rival_id"] = rival.id
+    session["ataques"] = ataques
 
-    listaPokemons = POKEMON_SERVICE.devolver_nombre_pokemons()
-
-    nombre_jugador = pokemon_data.get("name")
-    if nombre_jugador in listaPokemons:
-        listaPokemons.remove(nombre_jugador)
-
-    pokemonRival = random.choice(listaPokemons)
-    ataquesRandom = random.sample(range(0, 9), 4)
-
-    if not isinstance(pokemon_session, list) or len(pokemon_session) != 2:
-        session["pokemon"] = [pokemon_data, ataquesRandom]
-
-    if not session.get('pokemonRival'):
-        for p in POKEMON_SERVICE.carga_datos():
-            if p.get("name") == pokemonRival:
-                session["pokemonRival"] = p
-                break
-
-    return render_template("batalla-pokemon.html", DATOS=POKEMON_SERVICE.carga_datos())
+    return render_template(
+        "batalla-pokemon.html",
+        pokemon=pokemon,
+        rival=rival,
+        ataques=[pokemon.moves[indice] for indice in ataques],
+    )

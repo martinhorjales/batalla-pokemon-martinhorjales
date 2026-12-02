@@ -96,7 +96,7 @@
                             {{ tipo }}
                         </span>
 
-                        {% if pokemon.types[1] %}
+                        {% if pokemon.types|length > 1 %}
                         {% set tipo2 = pokemon.types[1].upper() %}
                         <span class="type-badge type-{{ tipo2 | lower }} pixel-font text-shadow-custom">
                             {{ tipo2 }}
