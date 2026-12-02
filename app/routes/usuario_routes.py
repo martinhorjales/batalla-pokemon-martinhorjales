@@ -22,6 +22,6 @@ def identificarse():
 
     return render_template(
         "pagina-ingresar-nombre.html",
-        DATOS=[POKEMON_SERVICE.obtener_pokemon_destacado()],
+        DATOS=[POKEMON_SERVICE.get_featured_pokemon()],
         form=form,
     )

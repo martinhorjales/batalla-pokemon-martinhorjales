@@ -41,11 +41,11 @@
         <div class="pokemon-physical-info pixel-font">
             <div class="info-block">
                 <span class="info-label">HEIGHT</span>
-                <span class="info-value-blue">{{ pokemon.altura_m }} m</span>
+                <span class="info-value-blue">{{ pokemon.height_m }} m</span>
             </div>
             <div class="info-block">
                 <span class="info-label">WEIGHT CATEGORY</span>
-                {% set categoria = pokemon.categoria_peso() %}
+                {% set categoria = pokemon.weight_category() %}
 
                 {% if categoria == "Light" %}
                 <span class="info-value-green">Light</span>

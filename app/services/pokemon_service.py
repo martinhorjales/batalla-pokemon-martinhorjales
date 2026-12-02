@@ -1,79 +1,82 @@
 import random
 
+from app.models.battle import Battle, Participant
+
 
 class PokemonService:
 
     def __init__(self, repo):
         self.repo = repo
 
-    def listar_pokemons(self, tipo="", altura_min="", peso_max=""):
-        pokemons = self.repo.obtener_todos()
+    def list_pokemons(self, pokemon_type="", min_height="", max_weight=""):
+        pokemons = self.repo.get_all()
 
-        tipo = (tipo or "").strip().lower()
-        if tipo:
-            pokemons = [p for p in pokemons if tipo in [t.lower() for t in p.types]]
+        pokemon_type = (pokemon_type or "").strip().lower()
+        if pokemon_type:
+            pokemons = [
+                pokemon for pokemon in pokemons
+                if pokemon_type in [t.lower() for t in pokemon.types]
+            ]
 
-        altura = self._convertir_float(altura_min)
-        if altura is not None:
-            pokemons = [p for p in pokemons if p.altura_m >= altura]
+        height = self._to_float(min_height)
+        if height is not None:
+            pokemons = [pokemon for pokemon in pokemons if pokemon.height_m >= height]
 
-        peso = self._convertir_float(peso_max)
-        if peso is not None:
-            pokemons = [p for p in pokemons if p.peso_kg <= peso]
+        weight = self._to_float(max_weight)
+        if weight is not None:
+            pokemons = [pokemon for pokemon in pokemons if pokemon.weight_kg <= weight]
 
         return pokemons
 
-    def buscar_por_nombre_o_id(self, texto):
-        texto = (texto or "").strip()
-        if not texto:
+    def find_pokemon(self, text):
+        text = (text or "").strip()
+        if not text:
             return None
-        if texto.isdigit():
-            return self.repo.obtener_por_id(int(texto))
-        return self.repo.obtener_por_nombre(texto)
+        if text.isdigit():
+            return self.repo.get_by_id(int(text))
+        return self.repo.get_by_name(text)
 
-    def obtener_pokemon(self, pokemon_id):
+    def get_pokemon(self, pokemon_id):
         if pokemon_id is None:
             return None
-        return self.repo.obtener_por_id(pokemon_id)
+        return self.repo.get_by_id(pokemon_id)
 
-    def obtener_pokemon_destacado(self):
-        pokemons = self.repo.obtener_todos()
+    def get_featured_pokemon(self):
+        pokemons = self.repo.get_all()
         return pokemons[0] if pokemons else None
 
-    def obtener_rival(self, pokemon_id):
-        candidatos = [p for p in self.repo.obtener_todos() if p.id != pokemon_id]
-        return random.choice(candidatos) if candidatos else None
+    def choose_rival(self, pokemon_id, exclude_id=None):
+        candidates = [
+            pokemon for pokemon in self.repo.get_all()
+            if pokemon.id != pokemon_id and pokemon.id != exclude_id
+        ]
 
-    def seleccionar_ataques(self, pokemon, cantidad=4):
-        total = len(pokemon.moves)
-        if total <= cantidad:
-            return list(range(total))
-        return random.sample(range(total), cantidad)
+        if not candidates:
+            candidates = [
+                pokemon for pokemon in self.repo.get_all()
+                if pokemon.id != pokemon_id
+            ]
 
-    def preparar_batalla(self, pokemon_id, rival_id=None, ataques=None):
-        pokemon = self.obtener_pokemon(pokemon_id)
+        return random.choice(candidates) if candidates else None
+
+    def create_battle(self, pokemon_id, trainer, exclude_rival_id=None):
+        pokemon = self.get_pokemon(pokemon_id)
         if pokemon is None:
             return None
 
-        rival = self.obtener_pokemon(rival_id) if rival_id is not None else None
-        if rival is None or rival.id == pokemon.id:
-            rival = self.obtener_rival(pokemon.id)
-
+        rival = self.choose_rival(pokemon.id, exclude_rival_id)
         if rival is None:
             return None
 
-        cantidad = min(4, len(pokemon.moves))
-        indices = ataques if isinstance(ataques, list) else []
-        if len(indices) != cantidad or any(
-            not isinstance(indice, int) or indice < 0 or indice >= len(pokemon.moves)
-            for indice in indices
-        ):
-            indices = self.seleccionar_ataques(pokemon, cantidad)
+        return Battle(
+            participants=[
+                Participant.create(trainer, pokemon),
+                Participant.create("CPU", rival),
+            ]
+        )
 
-        return pokemon, rival, indices
-
-    def _convertir_float(self, valor):
+    def _to_float(self, value):
         try:
-            return float(valor) if valor else None
+            return float(value) if value else None
         except (TypeError, ValueError):
             return None

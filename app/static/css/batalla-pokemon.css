@@ -677,3 +677,157 @@
 
         /* md:text-xs */
     }
+
+    /* --- FASE V: ESTADO, LOG Y ACCIONES --- */
+    .hp-high {
+        background-color: #22c55e;
+    }
+
+    .hp-mid {
+        background-color: #eab308;
+    }
+
+    .hp-low {
+        background-color: #ef4444;
+    }
+
+    .battle-messages {
+        width: 100%;
+        max-width: 72rem;
+        margin: 1rem auto 0;
+        display: grid;
+        gap: 0.5rem;
+    }
+
+    .battle-message {
+        margin: 0;
+        padding: 0.75rem 1rem;
+        border-radius: 0.5rem;
+        font-family: 'Ubuntu', sans-serif;
+        font-weight: 700;
+        font-size: 0.9rem;
+    }
+
+    .battle-message.error {
+        background-color: rgba(127, 29, 29, 0.92);
+        border: 1px solid #ef4444;
+        color: #fecaca;
+    }
+
+    .battle-message.success {
+        background-color: rgba(20, 83, 45, 0.92);
+        border: 1px solid #22c55e;
+        color: #bbf7d0;
+    }
+
+    .battle-log-wrapper {
+        width: 100%;
+        max-width: 72rem;
+        margin: 1rem auto 0;
+        padding: 1rem;
+        background-color: rgba(17, 24, 39, 0.85);
+        border: 2px solid #374151;
+        border-radius: 0.75rem;
+        box-shadow: 0 0 20px rgba(0, 0, 0, 0.5);
+    }
+
+    .battle-log-title {
+        color: #facc15;
+        font-size: 0.75rem;
+        margin: 0 0 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+
+    .battle-log {
+        display: grid;
+        gap: 0.5rem;
+        max-height: 14rem;
+        margin: 0;
+        padding: 0;
+        overflow-y: auto;
+        list-style: none;
+    }
+
+    .battle-log-entry {
+        padding-left: 0.6rem;
+        border-left: 3px solid #374151;
+        color: #e5e7eb;
+        font-family: 'Ubuntu', sans-serif;
+        font-size: 0.85rem;
+        line-height: 1.4;
+    }
+
+    .battle-moves-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        gap: 0.75rem;
+    }
+
+    .move-meta {
+        display: block;
+        margin-top: 0.35rem;
+        color: rgba(255, 255, 255, 0.85);
+        font-size: 8px;
+        line-height: 1.4;
+    }
+
+    .winner-panel {
+        width: 100%;
+        max-width: 72rem;
+        margin: 1.5rem auto 6rem;
+        padding: 1.5rem;
+        background-color: rgba(17, 24, 39, 0.92);
+        border: 4px solid #facc15;
+        border-radius: 0.75rem;
+        text-align: center;
+        box-shadow: 0 0 30px rgba(250, 204, 21, 0.25);
+    }
+
+    .winner-title {
+        margin: 0 0 0.5rem;
+        color: #facc15;
+        font-size: 1.1rem;
+    }
+
+    .winner-text {
+        margin: 0 0 1.25rem;
+        color: #e5e7eb;
+        font-family: 'Ubuntu', sans-serif;
+    }
+
+    .battle-actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: center;
+        gap: 1rem;
+    }
+
+    .battle-button {
+        display: inline-block;
+        padding: 0.75rem 1.5rem;
+        border: 2px solid #60a5fa;
+        border-radius: 0.5rem;
+        background-color: #2563eb;
+        color: #ffffff;
+        font-family: 'Press Start 2P', cursive;
+        font-size: 0.65rem;
+        text-decoration: none;
+        cursor: pointer;
+        transition: transform 0.15s ease, background-color 0.15s ease;
+    }
+
+    .battle-button:hover {
+        background-color: #1d4ed8;
+        transform: scale(1.05);
+    }
+
+    .battle-button-secondary {
+        border-color: #9ca3af;
+        background-color: #374151;
+    }
+
+    .battle-button-secondary:hover {
+        background-color: #4b5563;
+    }

@@ -1,44 +1,44 @@
 import json
 from pathlib import Path
 
-from app.models.movimiento import Movimiento
+from app.models.move import Move
 from app.models.pokemon import Pokemon
 
 
 class PokemonRepository:
 
-    def _ruta_datos(self):
+    def _data_path(self):
         return Path(__file__).resolve().parent.parent.parent / "data" / "pokemons-starters.json"
 
-    def _leer_datos(self):
-        with self._ruta_datos().open(encoding="utf-8") as f:
+    def _load_data(self):
+        with self._data_path().open(encoding="utf-8") as f:
             return json.load(f)
 
-    def _crear_pokemon(self, datos):
-        movimientos = [Movimiento(**movimiento) for movimiento in datos["moves"]]
+    def _build_pokemon(self, data):
+        moves = [Move(**move) for move in data["moves"]]
         return Pokemon(
-            height=datos["height"],
-            id=datos["id"],
-            name=datos["name"],
-            stats=datos["stats"],
-            sprites=datos["sprites"],
-            types=datos["types"],
-            weight=datos["weight"],
-            moves=movimientos,
+            height=data["height"],
+            id=data["id"],
+            name=data["name"],
+            stats=data["stats"],
+            sprites=data["sprites"],
+            types=data["types"],
+            weight=data["weight"],
+            moves=moves,
         )
 
-    def obtener_todos(self):
-        return [self._crear_pokemon(datos) for datos in self._leer_datos()]
+    def get_all(self):
+        return [self._build_pokemon(data) for data in self._load_data()]
 
-    def obtener_por_id(self, id):
-        for datos in self._leer_datos():
-            if datos["id"] == id:
-                return self._crear_pokemon(datos)
+    def get_by_id(self, pokemon_id):
+        for data in self._load_data():
+            if data["id"] == pokemon_id:
+                return self._build_pokemon(data)
         return None
 
-    def obtener_por_nombre(self, nombre):
-        nombre = nombre.lower()
-        for datos in self._leer_datos():
-            if datos["name"].lower() == nombre:
-                return self._crear_pokemon(datos)
+    def get_by_name(self, name):
+        name = name.lower()
+        for data in self._load_data():
+            if data["name"].lower() == name:
+                return self._build_pokemon(data)
         return None

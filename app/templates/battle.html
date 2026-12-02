@@ -1,0 +1,123 @@
+{% extends "base-pokemon.html" %}
+
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/batalla-pokemon.css') }}">
+{% endblock %}
+
+{% block header %}
+<header class="battle-scene-header">
+    <h2 class="battle-scene-title">
+        Trainer <span class="trainer-name-highlight">{{ battle.participants[0].trainer }}</span>
+        vs {{ battle.participants[1].trainer }}!
+    </h2>
+</header>
+{% endblock %}
+
+{% block content %}
+<main class="battle-stage"
+    style="background-image: linear-gradient(rgba(17, 24, 39, 0.4), rgba(17, 24, 39, 0.4)), url('{{ url_for('static', filename='img/fondo-batalla-pokemon.jpg') }}');">
+
+    <div class="hud-container hud-rival">
+        <div class="hud-box">
+            <div class="hud-header skew-reverse">
+                <span class="hud-name pixel-font">{{ battle.participants[1].pokemon.name }}</span>
+                <span class="hud-level pixel-font">Lv20</span>
+            </div>
+            {% set rival_pct = battle.hp_percentage(1) %}
+            <div class="hp-bar-container skew-reverse">
+                <div class="hp-bar-fill {% if rival_pct <= 25 %}hp-low{% elif rival_pct <= 50 %}hp-mid{% else %}hp-high{% endif %}"
+                    style="width: {{ rival_pct }}%;"></div>
+            </div>
+            <div class="hud-hp-text pixel-font skew-reverse">
+                {{ battle.current_hp(1) }}/{{ battle.participants[1].pokemon.max_hp }} HP
+            </div>
+        </div>
+    </div>
+
+    <div class="sprite-wrapper sprite-rival">
+        <div class="sprite-shadow shadow-rival"></div>
+        <img src="{{ battle.participants[1].pokemon.sprites.get('front_default') }}"
+            alt="{{ battle.participants[1].pokemon.name }}" class="sprite-img img-rival" />
+    </div>
+
+    <div class="sprite-wrapper sprite-player">
+        <div class="sprite-shadow shadow-player"></div>
+        <img src="{{ battle.participants[0].pokemon.sprites.get('back_default') }}"
+            alt="{{ battle.participants[0].pokemon.name }}" class="sprite-img img-player" />
+    </div>
+
+    <div class="hud-container hud-player">
+        <div class="hud-box">
+            <div class="hud-header skew-reverse">
+                <span class="hud-name pixel-font">{{ battle.participants[0].pokemon.name }}</span>
+                <span class="hud-level pixel-font">Lv20</span>
+            </div>
+            {% set player_pct = battle.hp_percentage(0) %}
+            <div class="hp-bar-container skew-reverse">
+                <div class="hp-bar-fill {% if player_pct <= 25 %}hp-low{% elif player_pct <= 50 %}hp-mid{% else %}hp-high{% endif %}"
+                    style="width: {{ player_pct }}%;"></div>
+            </div>
+            <div class="hud-hp-text pixel-font skew-reverse">
+                {{ battle.current_hp(0) }}/{{ battle.participants[0].pokemon.max_hp }} HP
+            </div>
+        </div>
+    </div>
+</main>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+{% if messages %}
+<div class="battle-messages">
+    {% for category, message in messages %}
+    <p class="battle-message {{ category }}">{{ message }}</p>
+    {% endfor %}
+</div>
+{% endif %}
+{% endwith %}
+
+<section class="battle-log-wrapper">
+    <h3 class="battle-log-title pixel-font">Battle log</h3>
+    <ol class="battle-log">
+        {% for entry in battle.log() %}
+        <li class="battle-log-entry">{{ entry }}</li>
+        {% else %}
+        <li class="battle-log-entry">No turns yet. Choose a move to begin!</li>
+        {% endfor %}
+    </ol>
+</section>
+
+{% if battle.is_over() %}
+<section class="winner-panel">
+    <h3 class="winner-title pixel-font">{{ battle.participants[battle.winner].trainer }} wins!</h3>
+    <p class="winner-text">{{ battle.participants[battle.winner].pokemon.name }} is victorious.</p>
+    <div class="battle-actions">
+        <form method="POST" action="{{ url_for('pokemon.new_battle') }}">
+            {{ new_battle_form.hidden_tag() }}
+            <button type="submit" class="battle-button">New battle</button>
+        </form>
+        <a href="{{ url_for('pokemon.listadoPokemons') }}" class="battle-button battle-button-secondary">
+            Back to list
+        </a>
+    </div>
+</section>
+{% else %}
+<div class="action-menu-wrapper">
+    <div class="action-menu-box">
+        <h3 class="action-menu-title pixel-font">What will you do?</h3>
+
+        <form method="POST" action="{{ url_for('pokemon.attack') }}">
+            {{ move_form.csrf_token }}
+            <div class="battle-moves-grid">
+                {% for move in battle.available_moves %}
+                <button type="submit" name="move" value="{{ move.name }}" class="move-btn move-{{ move.type }}">
+                    <span class="move-btn-text pixel-font">{{ move.name }}</span>
+                    <span class="move-meta pixel-font">
+                        {{ move.type|upper }} · PWR {{ move.power or '-' }} · ACC {{ move.accuracy or '-' }}
+                    </span>
+                </button>
+                {% endfor %}
+            </div>
+        </form>
+    </div>
+</div>
+{% endif %}
+{% endblock %}
