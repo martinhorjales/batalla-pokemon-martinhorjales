@@ -1,3 +1,16 @@
+    /* Reserva siempre el hueco de la barra de desplazamiento para que el
+       escenario no cambie de ancho cuando el log hace crecer la página. */
+    html {
+        overflow-y: scroll;
+    }
+
+    /* El <main> del layout base es un flex item y se encoge al contenido.
+       Al principio el log está vacío y el escenario se veía más estrecho.
+       Forzamos el ancho completo para que mantenga siempre el mismo tamaño. */
+    .main-layout > main {
+        width: 100%;
+    }
+
     .pixel-font {
         font-family: 'Press Start 2P', monospace;
     }
@@ -613,7 +626,9 @@
 
         /* md:h-4 */
 
-        .sprite-rival {}
+        .sprite-rival {
+            left: 30%;
+        }
 
         /* md:top-[10%] md:right-[30%] */
         .shadow-rival {
@@ -632,7 +647,7 @@
 
         .sprite-player {
             bottom: -2%;
-            left: 15%;
+            left: 20%;
         }
 
         /* md:bottom-[10%] md:left-[15%] */

@@ -14,7 +14,7 @@
 {% endblock %}
 
 {% block content %}
-<main class="battle-stage"
+<section class="battle-stage"
     style="background-image: linear-gradient(rgba(17, 24, 39, 0.4), rgba(17, 24, 39, 0.4)), url('{{ url_for('static', filename='img/fondo-batalla-pokemon.jpg') }}');">
 
     <div class="hud-container hud-rival">
@@ -62,7 +62,7 @@
             </div>
         </div>
     </div>
-</main>
+</section>
 
 {% with messages = get_flashed_messages(with_categories=true) %}
 {% if messages %}
